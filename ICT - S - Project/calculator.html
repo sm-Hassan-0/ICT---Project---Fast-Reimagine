@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NU Computing Aggregate Calculator</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --serif: "Playfair Display", Georgia, serif;
+            --sans: "DM Sans", Arial, sans-serif;
+            --blue: #5b7cff;
+            --violet: #a35bff;
+            --orange: #ff8a3d;
+            --pink: #ff5fa2;
+            --grad: linear-gradient(120deg, var(--blue), var(--violet) 55%, var(--orange));
+            --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+            --bg: #f6f7fc;
+            --bg2: #eceffb;
+            --bg3: #e1e6fa;
+            --text: #0d1330;
+            --muted: #5a628c;
+            --card: rgba(255, 255, 255, 0.75);
+            --card-hover: #fff;
+            --line: rgba(13, 19, 48, 0.12);
+            --header: rgba(246, 247, 252, 0.7);
+            --shadow: 0 30px 70px rgba(40, 50, 110, 0.16);
+            --error: #d6336c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 32px 16px 56px;
+            min-height: 100vh;
+            font-family: var(--sans);
+            color: var(--text);
+            background:
+                radial-gradient(900px 400px at 10% -10%, var(--bg3), transparent 70%),
+                radial-gradient(700px 400px at 100% 0%, rgba(255, 138, 61, 0.12), transparent 70%),
+                var(--bg);
+        }
+
+        .app {
+            max-width: 660px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-family: var(--serif);
+            font-weight: 700;
+            font-size: 2rem;
+            line-height: 1.2;
+            margin: 0 0 6px;
+            letter-spacing: -0.01em;
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: .95rem;
+            margin: 0 0 22px;
+        }
+
+        .label {
+            font-size: .85rem;
+            font-weight: 600;
+            margin: 0 0 8px;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            margin: 0 0 18px;
+        }
+
+        .badge {
+            font-size: .72rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--bg3);
+            color: var(--text);
+            border: 1px solid var(--line);
+        }
+
+        .badge.weight {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #fff;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .card.full {
+            grid-column: 1 / -1;
+        }
+
+        .card h2 {
+            margin: 0;
+            padding: 11px 16px;
+            font-size: .92rem;
+            font-weight: 600;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-size: .8rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--text);
+            font: 400 .9rem var(--sans);
+            transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+        }
+
+        .field input::placeholder {
+            color: #9aa1c4;
+        }
+
+        .field input:focus {
+            outline: none;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(91, 124, 255, 0.22);
+        }
+
+        .field input.invalid {
+            border-color: var(--error);
+            box-shadow: 0 0 0 3px rgba(214, 51, 108, 0.14);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin: 18px 0 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            font: 600 .95rem var(--sans);
+            cursor: pointer;
+            border: 1px solid var(--line);
+            background: var(--card-hover);
+            color: var(--text);
+            transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(40, 50, 110, 0.14);
+        }
+
+        .btn.primary {
+            flex: 2;
+            border: 0;
+            color: #fff;
+            background: var(--grad);
+        }
+
+        .btn:focus-visible {
+            outline: 3px solid rgba(91, 124, 255, 0.5);
+            outline-offset: 2px;
+        }
+
+        .error {
+            color: var(--error);
+            font-size: .88rem;
+            font-weight: 500;
+            margin: 0 0 12px;
+            min-height: 1.2em;
+        }
+
+        .result {
+            background: var(--card-hover);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .result.hidden {
+            display: none;
+        }
+
+        .big {
+            font-family: var(--serif);
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin: 2px 0 16px;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .meter {
+            height: 8px;
+            border-radius: 999px;
+            background: var(--bg3);
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .meter div {
+            height: 100%;
+            width: 0;
+            background: var(--grad);
+            transition: width .6s var(--ease);
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 9px 0;
+            border-top: 1px solid var(--line);
+            font-size: .9rem;
+        }
+
+        .row span:first-child {
+            color: var(--muted);
+        }
+
+        .row span:last-child {
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .note {
+            font-size: .78rem;
+            color: var(--muted);
+            margin: 14px 0 0;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 520px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app">
+        <h1>NU Computing Aggregate Calculator</h1>
+        <p class="sub">Enter your test result and academic record to see your aggregate.</p>
+
+        <p class="label">Weightage</p>
+        <div class="badges">
+            <span class="badge weight">NU Test: 50%</span>
+            <span class="badge weight">FSc: 40%</span>
+            <span class="badge weight">Matric: 10%</span>
+        </div>
+
+        <p class="label">Degrees</p>
+        <div class="badges">
+            <span class="badge">CS</span><span class="badge">SE</span><span class="badge">AI</span>
+            <span class="badge">CYS</span><span class="badge">DS</span>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>Advanced Math</h2>
+                <div class="fields">
+                    <div class="field">
+                        <label>Attempted</label>
+                        <input id="adv-a" type="number" min="0" max="50" placeholder="0-50">
+                    </div>
+                    <div class="field">
+                        <label>Correct</label>
+                        <input id="adv-c" type="number" min="0" max="50" placeholder="0-50">
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Basic Math</h2>
+                <div class="fields">
+                    <div class="field">
+                        <label>Attempted</label>
+                        <input id="basic-a" type="number" min="0" max="20" placeholder="0-20">
+                    </div>
+                    <div class="field">
+                        <label>Correct</label>
+                        <input id="basic-c" type="number" min="0" max="20" placeholder="0-20">
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h2>IQ</h2>
+                <div class="fields">
+                    <div class="field">
+                        <label>Attempted</label>
+                        <input id="iq-a" type="number" min="0" max="20" placeholder="0-20">
+                    </div>
+                    <div class="field">
+                        <label>Correct</label>
+                        <input id="iq-c" type="number" min="0" max="20" placeholder="0-20">
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h2>English</h2>
+                <div class="fields">
+                    <div class="field">
+                        <label>Attempted</label>
+                        <input id="eng-a" type="number" min="0" max="30" placeholder="0-30">
+                    </div>
+                    <div class="field">
+                        <label>Correct</label>
+                        <input id="eng-c" type="number" min="0" max="30" placeholder="0-30">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Academic Record</h2>
+            <div class="fields">
+                <div class="field">
+                    <label for="ssc">SSC/O-Level %</label>
+                    <input id="ssc" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="0-100">
+                </div>
+                <div class="field">
+                    <label for="hssc">HSSC/A-Level %</label>
+                    <input id="hssc" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="0-100">
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn" id="reset" type="button">Reset</button>
+            <button class="btn primary" id="calc" type="button">Calculate aggregate</button>
+        </div>
+        <p class="error" id="error" role="alert"></p>
+
+        <section class="result hidden" id="result" aria-live="polite">
+            <div class="label">Your aggregate</div>
+            <div class="big" id="aggregate">0%</div>
+            <div class="meter">
+                <div id="bar"></div>
+            </div>
+            <div class="row"><span>NU test marks</span><span id="rTest"></span></div>
+            <div class="row"><span>NU test contribution</span><span id="cTest"></span></div>
+            <div class="row"><span>HSSC/A-Level contribution</span><span id="cHssc"></span></div>
+            <div class="row"><span>SSC/O-Level contribution</span><span id="cSsc"></span></div>
+            <p class="note">Each wrong answer deducts 0.25 marks. Section marks and weights are in the CONFIG object at
+                the top of the script, so you can match the current admission policy.</p>
+        </section>
+    </main>
+
+    <script>
+        const negativeMark = 0.25;
+
+        const testWeight = 50;
+        const hsscWeight = 40;
+        const sscWeight = 10;
+
+        function calculate() {
+
+            let advA = Number(document.getElementById("adv-a").value);
+            let advC = Number(document.getElementById("adv-c").value);
+
+            let basicA = Number(document.getElementById("basic-a").value);
+            let basicC = Number(document.getElementById("basic-c").value);
+
+            let iqA = Number(document.getElementById("iq-a").value);
+            let iqC = Number(document.getElementById("iq-c").value);
+
+            let engA = Number(document.getElementById("eng-a").value);
+            let engC = Number(document.getElementById("eng-c").value);
+
+            let ssc = Number(document.getElementById("ssc").value);
+            let hssc = Number(document.getElementById("hssc").value);
+
+            let inputs = [
+                ["adv-a", advA, 50],
+                ["adv-c", advC, 50],
+                ["basic-a", basicA, 20],
+                ["basic-c", basicC, 20],
+                ["iq-a", iqA, 20],
+                ["iq-c", iqC, 20],
+                ["eng-a", engA, 30],
+                ["eng-c", engC, 30],
+                ["ssc", ssc, 100],
+                ["hssc", hssc, 100]
+            ];
+
+            let error = "";
+
+            document.querySelectorAll("input").forEach(function (input) {
+                input.classList.remove("invalid");
+            });
+
+            for (let i = 0; i < inputs.length; i++) {
+
+                let id = inputs[i][0];
+                let value = inputs[i][1];
+                let max = inputs[i][2];
+
+                if (!Number.isFinite(value) || value < 0 || value > max) {
+
+                    document.getElementById(id).classList.add("invalid");
+
+                    error = "Please enter a valid value between 0 and " + max + ".";
+                    break;
+                }
+            }
+
+            if (error === "") {
+                let sections = [
+                    ["adv-a", advA, "adv-c", advC],
+                    ["basic-a", basicA, "basic-c", basicC],
+                    ["iq-a", iqA, "iq-c", iqC],
+                    ["eng-a", engA, "eng-c", engC]
+                ];
+
+                for (let i = 0; i < sections.length; i++) {
+
+                    let attemptedId = sections[i][0];
+                    let attempted = sections[i][1];
+
+                    let correctId = sections[i][2];
+                    let correct = sections[i][3];
+
+                    if (!Number.isInteger(attempted) || !Number.isInteger(correct)) {
+                        document.getElementById(attemptedId).classList.add("invalid");
+                        document.getElementById(correctId).classList.add("invalid");
+
+                        error = "Number of questions must be a whole number.";
+                        break;
+                    }
+
+                    if (correct > attempted) {
+                        document.getElementById(correctId).classList.add("invalid");
+
+                        error = "Correct answers cannot be greater than attempted answers.";
+                        break;
+                    }
+                }
+            }
+
+            if (error !== "") {
+
+                document.getElementById("error").textContent = error;
+                document.getElementById("result").classList.add("hidden");
+
+                return;
+            }
+
+            let advWrong = advA - advC;
+            let basicWrong = basicA - basicC;
+            let iqWrong = iqA - iqC;
+            let engWrong = engA - engC;
+
+            let advMarks = advC - (advWrong * negativeMark);
+            let basicMarks = basicC - (basicWrong * negativeMark);
+            let iqMarks = iqC - (iqWrong * negativeMark);
+            let engMarks = engC - (engWrong * negativeMark);
+
+            let totalMarks = advMarks + basicMarks + iqMarks + engMarks;
+
+            const maxMarks = 120;
+
+            if (totalMarks < 0) {
+                totalMarks = 0;
+            }
+
+            let testPercentage = (totalMarks / maxMarks) * 100;
+
+            let testContribution = testPercentage * testWeight / 100;
+
+            let hsscContribution = hssc * hsscWeight / 100;
+
+            let sscContribution = ssc * sscWeight / 100;
+
+            let aggregate = testContribution + hsscContribution + sscContribution;
+
+            document.getElementById("aggregate").textContent =
+                aggregate.toFixed(2) + "%";
+
+            document.getElementById("bar").style.width =
+                Math.min(100, aggregate) + "%";
+
+            document.getElementById("rTest").textContent =
+                totalMarks.toFixed(2) + " / 120 (" +
+                testPercentage.toFixed(2) + "%)";
+
+            document.getElementById("cTest").textContent =
+                testContribution.toFixed(2) + " / 50";
+
+            document.getElementById("cHssc").textContent =
+                hsscContribution.toFixed(2) + " / 40";
+
+            document.getElementById("cSsc").textContent =
+                sscContribution.toFixed(2) + " / 10";
+
+            document.getElementById("error").textContent = "";
+            document.getElementById("result").classList.remove("hidden");
+        }
+
+
+        document.getElementById("calc").addEventListener("click", calculate);
+
+
+        document.getElementById("reset").addEventListener("click", function () {
+
+            document.querySelectorAll("input").forEach(function (input) {
+
+                input.value = "";
+                input.classList.remove("invalid");
+
+            });
+
+            document.getElementById("result").classList.add("hidden");
+
+            document.getElementById("error").textContent = "";
+
+            document.getElementById("bar").style.width = "0";
+
+        });
+    </script>
+</body>
+
+</html>
